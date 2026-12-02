@@ -228,6 +228,9 @@ function kicker(p: TerrainParams, seed: number, d: number, grow: number): number
   const start = i * j.spacing + 4 + ((lattice(i, seed + 12) + 1) / 2) * (j.spacing - j.ramp - drop - 8)
   const u = d - start
   if (u <= 0 || u >= j.ramp + drop) return 0
+  // No kicker that runs into a set piece: cut off there, the ground would jump up or down.
+  // Nor one that starts before jumps begin: cut off there, likewise.
+  if (start < j.from || setPiecesBetween(seed, start, start + j.ramp + drop).length) return 0
   const h = j.height * (0.75 + 0.5 * ((lattice(i, seed + 13) + 1) / 2)) * Math.sqrt(grow)
   // Up: a curve that is flat at the foot and steepest at the lip, so it throws the car up.
   if (u < j.ramp) return h * (u / j.ramp) ** 2

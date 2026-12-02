@@ -640,7 +640,8 @@ export function drawGround(ctx: Ctx, env: Environment, height: HeightFn, left: n
   const t = themeFor(env)
   const step = 0.25
   const pts: [number, number][] = []
-  for (let x = left; x <= right + step; x += step) pts.push([x, height(x)])
+  // On a fixed grid, so the outline does not shimmer as the camera moves.
+  for (let x = Math.floor(left / step) * step; x <= right + step; x += step) pts.push([x, height(x)])
   const outline = () => {
     ctx.beginPath()
     ctx.moveTo(left, bottom)
