@@ -49,7 +49,7 @@ const wrap = (a: number) => a - 2 * Math.PI * Math.round(a / (2 * Math.PI))
  * speed on the ground, full gas round loops, and keeping the nose level in the air.
  * Returns the path it drove and how the run ended.
  */
-export function drivePlan(level: PuzzleLevel, vehicleId = 'runabout', limit = 120): { run: Run; path: [number, number][]; step: number } {
+export function drivePlan(level: PuzzleLevel, vehicleId = 'runabout', limit = 120, onStep?: (run: Run, step: number) => void): { run: Run; path: [number, number][]; step: number } {
   const run = puzzleRun(level, puzzleSpec(vehicleId))
   const path: [number, number][] = []
   let k = 0
@@ -73,6 +73,9 @@ export function drivePlan(level: PuzzleLevel, vehicleId = 'runabout', limit = 12
       const rel = vx - platformVx(level, t, x, s.chassis.y)
       // Nearly still: both pedals hold the wheels (so a ferry carries the car along).
       input = Math.abs(rel) < 0.6 ? { gas: true, brake: true } : { gas: rel < 0, brake: rel > 0 }
+    } else if (p.hold) {
+      // Both pedals: the wheels held still, riding whatever the car stands on (a belt, say).
+      input = { gas: true, brake: true }
     } else if (p.coast) {
       input = { gas: false, brake: false }
     } else if (p.pump && pumped < p.pump) {
@@ -91,6 +94,7 @@ export function drivePlan(level: PuzzleLevel, vehicleId = 'runabout', limit = 12
       input = { gas: vx < p.speed - 1.2, brake: vx > p.speed + 0.3 }
     }
     run.step(input)
+    onStep?.(run, k)
     if (i % 6 === 0) path.push([s.chassis.x, s.chassis.y])
   }
   return { run, path, step: k }

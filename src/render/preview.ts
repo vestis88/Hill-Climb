@@ -3,7 +3,7 @@ import type { VehicleSpec } from '../sim/types'
 import { drawVehicle, drawWheel } from './art'
 import { drawBackdrop, drawGround, drawSolids } from './scenery'
 import type { PuzzleLevel } from '../data/klurbanor'
-import { levelBounds } from '../sim/level'
+import { levelBounds, PORTAL_R } from '../sim/level'
 import { doorColour, drawIce } from './game'
 
 /** Small pictures for the garage: a vehicle on its own, and an environment's scenery. */
@@ -92,7 +92,7 @@ export function drawLevelPreview(canvas: HTMLCanvasElement, level: PuzzleLevel, 
   }
   // Trampolines red, boost strips yellow, ice pale blue; doors and their key gems in their colour.
   for (const pad of level.geom.pads ?? []) {
-    ctx.strokeStyle = pad.kind === 'bounce' ? '#e5383b' : pad.kind === 'boost' ? '#ffd23f' : '#bdeeff'
+    ctx.strokeStyle = pad.kind === 'bounce' ? '#e5383b' : pad.kind === 'boost' ? '#ffd23f' : pad.kind === 'belt' ? '#2b2d42' : '#bdeeff'
     ctx.lineWidth = 0.6
     ctx.beginPath()
     ctx.moveTo(pad.x0, pad.y + 0.2)
@@ -104,6 +104,21 @@ export function drawLevelPreview(canvas: HTMLCanvasElement, level: PuzzleLevel, 
     ctx.beginPath()
     d.poly.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)))
     ctx.fill()
+  }
+  ctx.fillStyle = '#d4a373'
+  for (const wall of level.geom.breakables ?? []) {
+    ctx.beginPath()
+    wall.poly.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)))
+    ctx.fill()
+  }
+  ctx.lineWidth = 0.45
+  for (const [i, pt] of (level.geom.portals ?? []).entries()) {
+    ctx.strokeStyle = ['#3a86ff', '#ff006e', '#8ac926', '#ffbe0b'][i % 4]
+    for (const [x, y] of [[pt.x, pt.y], [pt.tx, pt.ty]]) {
+      ctx.beginPath()
+      ctx.arc(x, y, pt.r ?? PORTAL_R, 0, Math.PI * 2)
+      ctx.stroke()
+    }
   }
   ctx.fillStyle = '#a0522d'
   for (const c of level.geom.crumbles ?? []) ctx.fillRect(c.x0, c.y - 0.45, c.x1 - c.x0, 0.45)

@@ -12,8 +12,11 @@ import { drawHead, drawnHubs, drawRagdollTorso, drawPickup, drawVehicle, drawWhe
 import type { Outfit } from '../data/outfits'
 import { Particles } from './particles'
 import { drawAtmosphere, drawBackdrop, drawForeground, drawGround, drawProps, drawSolids, drawWeather, themeFor } from './scenery'
-import { groundBelow, type LevelGeom } from '../sim/level'
+import { groundBelow, PORTAL_R, type LevelGeom } from '../sim/level'
 import type { Atmosphere } from '../data/weather'
+
+/** Each portal pair's colour, in order. */
+const PORTAL_COLOURS = ['#3a86ff', '#ff006e', '#8ac926', '#ffbe0b']
 
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t
 const lerpPose = (a: Pose, b: Pose, t: number): Pose => ({
@@ -84,7 +87,7 @@ export interface View {
     /** The flag only counts once landed by it, or stopped by it. */
     rule?: 'ground' | 'still'
     /** Doors still shut, and where the crumbling planks are (sim.pieces()). */
-    pieces?: { doors: boolean[]; crumbles: ({ x: number; y: number; angle: number; touched: boolean } | null)[]; movers?: { x: number; y: number }[] }
+    pieces?: { doors: boolean[]; crumbles: ({ x: number; y: number; angle: number; touched: boolean } | null)[]; movers?: { x: number; y: number }[]; breakables?: (number | null)[] }
   }
   /** Stuntbanan: each seesaw's plank angle by id (from the sim; at rest when missing). */
   seesaws?: Map<string, number>
@@ -327,7 +330,10 @@ export class GameRenderer {
     this.time += view.dt
     this.shiftT += view.dt
     this.adaptResolution(view.dt)
-    const chassis = lerpPose(prev.chassis, next.chassis, alpha)
+    // Through a portal the car jumps a long way in one step: show it where it came out, and
+    // move the camera straight there.
+    const portal = Math.hypot(next.chassis.x - prev.chassis.x, next.chassis.y - prev.chassis.y) > 3
+    const chassis = portal ? next.chassis : lerpPose(prev.chassis, next.chassis, alpha)
 
     // Camera: looks ahead, and pulls back as speed builds.
     const speed = Math.abs(next.speed)
@@ -359,7 +365,7 @@ export class GameRenderer {
       const above = (h * 0.58) / scale
       camTarget = Math.max(chassis.y + 2 - above, Math.min(camTarget, chassis.y - drop - 1.5 + below))
     }
-    this.camY = lerp(this.camY, camTarget, 0.12)
+    this.camY = portal ? camTarget : lerp(this.camY, camTarget, 0.12)
 
     drawBackdrop(ctx, env, width, h, this.camX, this.camY, this.time)
 
@@ -660,6 +666,40 @@ export class GameRenderer {
           ctx.lineTo(cx - 0.15 * dir, at(cx) + 0.1)
           ctx.stroke()
         }
+      } else if (p.kind === 'belt') {
+        // A rubber belt over rollers, its ribs running the way (and as fast as) it moves.
+        const v = p.power ?? 4
+        poly([[p.x0, at(p.x0) - 0.4], [p.x1, at(p.x1) - 0.4], [p.x1, at(p.x1) + 0.1], [p.x0, at(p.x0) + 0.1]])
+        ctx.fillStyle = '#2b2d42'
+        ctx.fill()
+        ctx.lineWidth = 0.05
+        ctx.strokeStyle = OUTLINE
+        ctx.stroke()
+        ctx.fillStyle = '#8d99ae'
+        for (let x = p.x0 + 0.35; x < p.x1 - 0.2; x += 0.9) {
+          ctx.beginPath()
+          ctx.arc(x, at(x) - 0.17, 0.13, 0, Math.PI * 2)
+          ctx.fill()
+        }
+        ctx.save()
+        poly([[p.x0, at(p.x0) - 0.05], [p.x1, at(p.x1) - 0.05], [p.x1, at(p.x1) + 0.1], [p.x0, at(p.x0) + 0.1]])
+        ctx.clip()
+        ctx.fillStyle = v > 0 ? '#52b788' : '#f28482'
+        const gap = 0.5
+        const shift = (((this.time * v) % gap) + gap) % gap
+        for (let x = p.x0 - gap + shift; x < p.x1; x += gap) ctx.fillRect(x, at(x) - 0.05, 0.16, 0.15)
+        ctx.restore()
+        // Arrows on the side show which way it runs.
+        const dir = Math.sign(v) || 1
+        ctx.fillStyle = 'rgba(255,255,255,0.55)'
+        for (let x = p.x0 + 1.2; x < p.x1 - 0.8; x += 2.4) {
+          ctx.beginPath()
+          ctx.moveTo(x + 0.25 * dir, at(x) - 0.2)
+          ctx.lineTo(x - 0.15 * dir, at(x) - 0.06)
+          ctx.lineTo(x - 0.15 * dir, at(x) - 0.34)
+          ctx.closePath()
+          ctx.fill()
+        }
       } else {
         poly([[p.x0, at(p.x0) - 0.25], [p.x1, at(p.x1) - 0.25], [p.x1, at(p.x1) + 0.08], [p.x0, at(p.x0) + 0.08]])
         ctx.fillStyle = 'rgba(190, 235, 255, 0.85)'
@@ -710,6 +750,123 @@ export class GameRenderer {
         ctx.stroke()
       }
       ctx.restore()
+    })
+    // Breakable walls: boarded-up crates with the speed it takes on a plate; splinters once smashed.
+    ;(g.breakables ?? []).forEach((w, i) => {
+      const xs = w.poly.map(([x]) => x)
+      const ys = w.poly.map(([, y]) => y)
+      const bx0 = Math.min(...xs)
+      const bx1 = Math.max(...xs)
+      const by0 = Math.min(...ys)
+      const by1 = Math.max(...ys)
+      if (bx1 < left - 8 || bx0 > right + 8) return
+      const smashed = lv.pieces?.breakables?.[i] ?? null
+      ctx.save()
+      if (smashed === null) {
+        poly(w.poly)
+        ctx.fillStyle = '#d4a373'
+        ctx.fill()
+        ctx.save()
+        ctx.clip()
+        ctx.strokeStyle = '#a5754a'
+        ctx.lineWidth = 0.07
+        for (let y = by0 + 0.45; y < by1; y += 0.45) {
+          ctx.beginPath()
+          ctx.moveTo(bx0, y)
+          ctx.lineTo(bx1, y)
+          ctx.stroke()
+        }
+        ctx.strokeStyle = '#8b5e34'
+        ctx.lineWidth = 0.1
+        ctx.beginPath()
+        ctx.moveTo(bx0, by0)
+        ctx.lineTo(bx1, by1)
+        ctx.moveTo(bx1, by0)
+        ctx.lineTo(bx0, by1)
+        ctx.stroke()
+        ctx.restore()
+        poly(w.poly)
+        ctx.lineWidth = 0.07
+        ctx.strokeStyle = OUTLINE
+        ctx.stroke()
+        // The plate: how fast you must hit it, in km/h.
+        const cx = (bx0 + bx1) / 2
+        const cy = (by0 + by1) / 2
+        const kmh = `${Math.round(w.speed * 3.6)}`
+        const pw = 0.3 + kmh.length * 0.3
+        ctx.beginPath()
+        ctx.roundRect(cx - pw / 2, cy - 0.32, pw, 0.64, 0.12)
+        ctx.fillStyle = '#ffffff'
+        ctx.fill()
+        ctx.lineWidth = 0.05
+        ctx.strokeStyle = OUTLINE
+        ctx.stroke()
+        ctx.translate(cx, cy)
+        ctx.scale(1, -1)
+        ctx.fillStyle = '#c1121f'
+        ctx.font = `900 0.42px ${FONT}`
+        ctx.textAlign = 'center'
+        ctx.textBaseline = 'middle'
+        ctx.fillText(kmh, 0, 0.02)
+      } else {
+        // Splinters flying off for a second and a half after it broke.
+        const age = lv.time - smashed
+        if (age >= 0 && age < 1.6) {
+          ctx.globalAlpha = 1 - age / 1.6
+          ctx.fillStyle = '#d4a373'
+          ctx.strokeStyle = OUTLINE
+          ctx.lineWidth = 0.03
+          for (let k = 0; k < 14; k++) {
+            const r1 = (k * 0.618 + i * 0.3) % 1
+            const r2 = (k * 0.381 + 0.2) % 1
+            const x = bx0 + (bx1 - bx0) * r2 + (2 + r1 * 6) * age
+            const y = by0 + (by1 - by0) * r1 + (1 + r2 * 5) * age - 4.75 * age * age
+            ctx.save()
+            ctx.translate(x, y)
+            ctx.rotate(age * (4 + k))
+            ctx.fillRect(-0.25, -0.06, 0.5, 0.12)
+            ctx.strokeRect(-0.25, -0.06, 0.5, 0.12)
+            ctx.restore()
+          }
+        }
+      }
+      ctx.restore()
+    })
+    // Portals: each pair in its own colour; the way in a dark swirling ring, the way out a bright one.
+    ;(g.portals ?? []).forEach((pt, i) => {
+      const colour = PORTAL_COLOURS[i % PORTAL_COLOURS.length]
+      const r = pt.r ?? PORTAL_R
+      for (const [x, y, entry] of [[pt.x, pt.y, true], [pt.tx, pt.ty, false]] as const) {
+        if (x + r < left - 1 || x - r > right + 1) continue
+        ctx.save()
+        ctx.translate(x, y)
+        const glow = ctx.createRadialGradient(0, 0, r * 0.2, 0, 0, r * 1.25)
+        glow.addColorStop(0, entry ? 'rgba(20, 16, 40, 0.75)' : 'rgba(255, 255, 255, 0.55)')
+        glow.addColorStop(0.75, entry ? 'rgba(20, 16, 40, 0.35)' : 'rgba(255, 255, 255, 0.15)')
+        glow.addColorStop(1, 'rgba(0,0,0,0)')
+        ctx.fillStyle = glow
+        ctx.beginPath()
+        ctx.arc(0, 0, r * 1.25, 0, Math.PI * 2)
+        ctx.fill()
+        ctx.lineWidth = 0.22
+        ctx.strokeStyle = OUTLINE
+        ctx.beginPath()
+        ctx.arc(0, 0, r, 0, Math.PI * 2)
+        ctx.stroke()
+        ctx.lineWidth = 0.14
+        ctx.strokeStyle = colour
+        ctx.stroke()
+        // Dashes turning one way at the way in, the other way at the way out.
+        ctx.rotate(this.time * (entry ? -2.2 : 2.2))
+        ctx.lineWidth = 0.07
+        for (let k = 0; k < 6; k++) {
+          ctx.rotate(Math.PI / 3)
+          ctx.beginPath()
+          ctx.arc(0, 0, r * (entry ? 0.62 : 0.72), 0, 0.6)
+          ctx.stroke()
+        }
+        ctx.restore()
+      }
     })
     // Air zones: a faint tint with streaks drifting the way they push.
     for (const z of g.zones ?? []) {

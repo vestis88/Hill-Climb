@@ -220,5 +220,51 @@ describe('Klurbanor', () => {
   it('39 · Finalen: too slow over the bridge falls with it', () => {
     expect(ends('n39', at('n39', 0, 8))).toBe('crashed')
   }, 120000)
+  it('40 · Portalen: too slow or too fast out of the ring misses the island', () => {
+    expect(ends('n40', [{ x: 21, speed: 2 }, { x: 68, speed: 2 }])).toBe('crashed')
+    expect(ends('n40', [{ x: 21, speed: 8 }, { x: 68, speed: 2 }])).toBe('crashed')
+  }, 120000)
+
+  it('41 · Hissringen: the first jump from the start lands in the ring, back up the hill', () => {
+    const { run } = drivePlan(puzzleLevel('n41')!, 'runabout', 7)
+    expect(run.sim.lastPortal()).toBeGreaterThan(0)
+    expect(run.sim.vehicle.chassis.getPosition().x).toBeLessThan(0)
+  }, 120000)
+
+  it('42 · Portalhissen: onto the trampoline too fast sails past the ring', () => {
+    expect(ends('n42', [{ x: 21, speed: 6 }, { x: 86, speed: 6 }])).toBe('crashed')
+  }, 120000)
+
+  it('43 · Två ringar: driving straight on stops at the locked door', () => {
+    expect(ends('n43', [{ x: 72, speed: 4 }])).toBe('running')
+  }, 120000)
+
+  it('44 · Medvind: coasting on the belt falls short', () => {
+    expect(ends('n44', [{ x: 16, speed: 30 }, { x: 90, speed: 30, coast: true }])).toBe('crashed')
+  }, 120000)
+
+  it('45 · Rulltrappan: driving up the belt spins and slides back', () => {
+    expect(ends('n45', [{ x: 56, speed: 30 }])).toBe('running')
+  }, 120000)
+
+  it('46 · Krossa: straight from the start is too slow to break the wall', () => {
+    expect(ends('n46', [{ x: 62, speed: 30 }])).toBe('running')
+  }, 120000)
+
+  it('47 · Golvet ger vika: driving over the floor leaves you at the locked door', () => {
+    expect(ends('n47', [{ x: 82, speed: 30 }])).toBe('running')
+  }, 120000)
+
+  it('48 · Bräckliga bron: full speed onto the bridge breaks it', () => {
+    expect(ends('n48', [{ x: 94, speed: 30 }])).toBe('crashed')
+  }, 120000)
+
+  it('49 · Bakvägen: rolling forwards into the ring sends you back round', () => {
+    expect(ends('n49', [{ x: 60, speed: 3 }])).toBe('running')
+  }, 120000)
+
+  it('50 · Baklängeshoppet: letting the belt carry you falls short', () => {
+    expect(ends('n50', [{ x: 44, speed: 4 }, { x: -60, speed: -30, coast: true }])).toBe('running')
+  }, 120000)
 })
 

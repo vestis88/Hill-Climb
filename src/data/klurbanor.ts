@@ -1,4 +1,5 @@
 import type { LevelGeom, Pt } from '../sim/level'
+import { MORE_LEVELS } from './klurbanorMore'
 
 /**
  * Klurbanor (puzzle tracks): hand-made levels where the route matters more than top speed.
@@ -33,12 +34,13 @@ export interface PuzzleLevel {
    * The scripted driver's route (tests): in order, drive towards `x` at `speed` m/s (negative
    * to reverse) until the vehicle passes it; `air` keeps the nose at that angle when airborne;
    * `pump` rocks back and forth (gas going forwards, brake to roll back) for up to that many
-   * seconds while trying to get past x; `coast` touches neither pedal (on the ground); `below`
+   * seconds while trying to get past x; `coast` touches neither pedal (on the ground); `hold`
+   * presses both (riding a belt with the wheels still); `below`
    * also ends the step once the vehicle has dropped below that height; `wait` holds the step
    * (coasting, once at x) until that many seconds into the run (for a moving platform); `flip`
    * swaps the pedals' direction (driving upside down on a ceiling).
    */
-  plan: { x: number; speed: number; air?: number; pump?: number; coast?: boolean; below?: number; wait?: number; flip?: boolean }[]
+  plan: { x: number; speed: number; air?: number; pump?: number; coast?: boolean; hold?: boolean; below?: number; wait?: number; flip?: boolean }[]
 }
 
 /** A surface from left to right, filled down to `bottom`. */
@@ -564,7 +566,7 @@ const isbanan: PuzzleLevel = {
 }
 
 /** Crumbling planks side by side from x0, each `w` long. */
-function planks(x0: number, n: number, y: number, delay: number, w = 4): { x0: number; x1: number; y: number; delay: number }[] {
+export function planks(x0: number, n: number, y: number, delay: number, w = 4): { x0: number; x1: number; y: number; delay: number }[] {
   return Array.from({ length: n }, (_, i) => ({ x0: x0 + i * w, x1: x0 + (i + 1) * w, y, delay }))
 }
 
@@ -1377,6 +1379,6 @@ const finalen: PuzzleLevel = {
 const LEVELS_RAW: PuzzleLevel[] = [tvaVagar, stopp, lagtITak, gungan, loopenEllerGropen, trappan, fonstret, nalsogat, avsatserna, mastarprovet, gungbradan, dubbelloopen, studsmattan, nyckeln, isbanan, rasbron, turbo, gruvan, raset, bergOchDal, mastarverket, hissen, vinden, manhoppet, farjorna, uppOchNer, takdans, rasvind, nyckelhissen, studstornet, isloopen, tungaHoppet, spegelvagen, byvind, rasgropen, studsstegen, tyngdlost, klattringen, finalen]
 
 /** Every Klurbana, in order (each one opens when the one before is done). */
-export const LEVELS: PuzzleLevel[] = [...LEVELS_RAW]
+export const LEVELS: PuzzleLevel[] = [...LEVELS_RAW, ...MORE_LEVELS]
 
 export const puzzleLevel = (id: string) => LEVELS.find((l) => l.id === id)
