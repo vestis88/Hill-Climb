@@ -1,5 +1,5 @@
 import { Box, Chain, Edge, Polygon, RevoluteJoint, Vec2, World, type Body, type Fixture } from 'planck'
-import { moverOffset, padPolygon, PORTAL_R, type LevelGeom, type Pad } from './level'
+import { circleHits, moverOffset, padPolygon, PORTAL_R, type LevelGeom, type Pad } from './level'
 import type { StuntObstacle } from './stunt'
 import { TerrainStreamer, TERRAIN_FRICTION } from './terrain'
 import type { HeightFn, Input, PuddleFn, SimState, VehicleSpec } from './types'
@@ -360,8 +360,26 @@ export class Sim {
     }
     const p = portals.find((p) => near(p.x, p.y, p.r ?? PORTAL_R))
     if (!p) return
-    const d = new Vec2(p.tx - p.x, p.ty - p.y)
-    for (const b of [this.vehicle.chassis, ...this.vehicle.wheels]) b.setTransform(Vec2.add(b.getPosition(), d), b.getAngle())
+    // Out at the exit's centre (not at the same offset as it went in, which near the ground put a
+    // wheel inside it), level and not spinning (so a car that dived in does not land on its
+    // head), as fast and the same way as it went in; and if a wheel would still be in something
+    // solid, lifted clear of it.
+    const level = this.options.level!
+    const radii = this.options.vehicle.wheels.map((w) => w.radius)
+    const chassis = this.vehicle.chassis
+    const a = chassis.getAngle()
+    const cos = Math.cos(-a)
+    const sin = Math.sin(-a)
+    const local = this.vehicle.wheels.map((w) => {
+      const r = Vec2.sub(w.getPosition(), c)
+      return new Vec2(r.x * cos - r.y * sin, r.x * sin + r.y * cos)
+    })
+    const at = new Vec2(p.tx, p.ty)
+    const stuck = () => local.some((l, i) => circleHits(level, at.x + l.x, at.y + l.y, radii[i] + 0.05))
+    for (let k = 0; k < 30 && stuck(); k++) at.y += 0.1
+    chassis.setTransform(at, 0)
+    chassis.setAngularVelocity(0)
+    this.vehicle.wheels.forEach((w, i) => w.setTransform(Vec2.add(at, local[i]), w.getAngle()))
     this.inPortal = true
     this.portalStep = this.steps
   }

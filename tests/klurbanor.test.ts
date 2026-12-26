@@ -232,7 +232,7 @@ describe('Klurbanor', () => {
   }, 120000)
 
   it('42 · Portalhissen: onto the trampoline too fast sails past the ring', () => {
-    expect(ends('n42', [{ x: 21, speed: 6 }, { x: 86, speed: 6 }])).toBe('crashed')
+    expect(ends('n42', [{ x: 21, speed: 8 }, { x: 86, speed: 8 }])).toBe('crashed')
   }, 120000)
 
   it('43 · Två ringar: driving straight on stops at the locked door', () => {
