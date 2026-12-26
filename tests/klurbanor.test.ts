@@ -266,5 +266,47 @@ describe('Klurbanor', () => {
   it('50 · Baklängeshoppet: letting the belt carry you falls short', () => {
     expect(ends('n50', [{ x: 44, speed: 4 }, { x: -60, speed: -30, coast: true }])).toBe('running')
   }, 120000)
+  it('51 · Ringkedjan: a little too slow or too fast off the kicker breaks the chain', () => {
+    expect(ends('n51', [{ x: 126, speed: 9 }])).toBe('crashed')
+    expect(ends('n51', [{ x: 126, speed: 11 }])).toBe('crashed')
+  }, 120000)
+
+  it('52 · Fritt fall: jumping the shaft leaves you at the locked door', () => {
+    expect(ends('n52', [{ x: 122, speed: 30 }])).toBe('running')
+  }, 120000)
+
+  it('53 · Glaskupan: jumping gently bounces off the box, into the pit and back to the start', () => {
+    const { run } = drivePlan(withPlan('n53', [{ x: 90, speed: 7 }]), 'runabout', 12)
+    expect(run.status).toBe('running')
+    expect(run.sim.lastPortal()).toBeGreaterThan(0)
+    expect(run.sim.vehicle.chassis.getPosition().x).toBeLessThan(20)
+  }, 120000)
+
+  it('54 · Bagagekarusellen: full gas from the start skips the gem on the lower belt', () => {
+    expect(ends('n54', [{ x: 80, speed: 30 }])).toBe('running')
+  }, 120000)
+
+  it('55 · Tidsfönstret: into the ring too early or too late finds no ferry below', () => {
+    expect(ends('n55', [{ x: 10, speed: 3, wait: 10 }, ...puzzleLevel('n55')!.plan.slice(1)])).toBe('crashed')
+    expect(ends('n55', [{ x: 10, speed: 3, wait: 16 }, ...puzzleLevel('n55')!.plan.slice(1)])).toBe('crashed')
+  }, 120000)
+
+  it('56 · Vägskälet: the slow road alone ends at the locked door', () => {
+    expect(ends('n56', [{ x: 92, speed: 3 }])).toBe('running')
+  }, 120000)
+
+  it('57 · Fabriken: full speed onto the bridge breaks it; coasting with the belt leaves the wall standing', () => {
+    const plan = puzzleLevel('n57')!.plan
+    expect(ends('n57', [...plan.slice(0, 3), { x: 140, speed: 30 }])).toBe('crashed')
+    expect(ends('n57', [...plan.slice(0, 2), { x: 140, speed: 30, coast: true }])).toBe('running')
+  }, 120000)
+
+  it('58 · Lyftet: coasting with the belt falls short of the far side', () => {
+    expect(ends('n58', [...puzzleLevel('n58')!.plan.slice(0, 3), { x: 110, speed: 5 }])).toBe('crashed')
+  }, 120000)
+
+  it('59 · Mästarprovet II: too slow along the belt leaves the plank wall standing', () => {
+    expect(ends('n59', [{ x: 41, speed: 5 }, ...puzzleLevel('n59')!.plan.slice(1)])).toBe('running')
+  }, 120000)
 })
 

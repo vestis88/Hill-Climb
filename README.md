@@ -219,7 +219,7 @@ The levels:
 - **39 · Finalen**: full speed over a crumbling bridge, brake for the trampoline, crawl into the
   updraft, then wait for the ferry over the last chasm.
 
-From 40 on, three new pieces (`src/data/klurbanorMore.ts`):
+From 40 on (to 59), three new pieces (`src/data/klurbanorMore.ts`):
 
 - **Portals**: a blue ring and its orange partner. Drive (or fly) into the blue one and you come
   out of the orange one going just as fast, the same way. One-way; the camera jumps with you.
@@ -241,6 +241,23 @@ From 40 on, three new pieces (`src/data/klurbanorMore.ts`):
 - **48 · Bräckliga bron**: plank bridges that break at speed, then a plank wall that needs it.
 - **49 · Bakvägen**: rings keep the direction too: jump the dip, then back into its ring.
 - **50 · Baklängeshoppet**: the goal is behind you, over a gorge: reverse with the belt.
+- **51 · Ringkedjan**: rings and tiny trampoline islands across a chasm; only about 10 m/s off
+  the kicker strings them together (9 or 11 breaks the chain).
+- **52 · Fritt fall**: drop down a shaft into a ring and come out fast enough to crash through
+  the plank floor to the key; jumping the shaft finds the door shut.
+- **53 · Glaskupan**: a gem in a plank box on a pillar; jump into it hard. Rings in the pits put
+  you back at the start.
+- **54 · Bagagekarusellen**: two belts and a ring make a carousel: ride round once for the gem on
+  the lower belt, then full gas off the top with the belt.
+- **55 · Tidsfönstret**: the ring drops you over a chasm with a ferry going to and fro; go in when
+  it is under the exit.
+- **56 · Vägskälet**: fast off the kicker into the high ring (the key), gently into the dip's ring
+  (the goal), in that order.
+- **57 · Fabriken**: stand still up the escalator, gas with the belt through a 54 km/h wall, ease
+  off before the plank bridge.
+- **58 · Lyftet**: a lift up the cliff, then a jump that needs the belt's speed.
+- **59 · Mästarprovet II**: belt and plank wall, escalator, the shaft and ring through the plank
+  floor to the key, and up to the door.
 
 Klurbanor show the speed in km/h under the gem counter, for learning what each jump needs, and
 after finishing one a **Nästa: …** button goes straight on to the next level.

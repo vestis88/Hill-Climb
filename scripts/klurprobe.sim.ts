@@ -16,6 +16,7 @@ it('probe', () => {
   const { run } = drivePlan(process.env.PLAN ? { ...lv, plan: JSON.parse(process.env.PLAN) } : lv, 'runabout', Number(process.env.T ?? 40), (run) => {
     const v = run.sim.vehicle.chassis.getLinearVelocity()
     const p = run.sim.vehicle.chassis.getPosition()
+    if (process.env.TRACE && run.sim.steps % 30 === 0) out.push(`  t=${(run.sim.steps / 60).toFixed(1)} (${p.x.toFixed(1)},${p.y.toFixed(1)}) vx=${v.x.toFixed(1)}`)
     maxV = Math.max(maxV, v.length())
     maxY = Math.max(maxY, p.y)
     if (run.sim.lastPortal() !== last) {
