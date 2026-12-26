@@ -221,8 +221,9 @@ The levels:
 
 From 40 on (to 59), three new pieces (`src/data/klurbanorMore.ts`):
 
-- **Portals**: a blue ring and its orange partner. Drive (or fly) into the blue one and you come
-  out of the orange one going just as fast, the same way. One-way; the camera jumps with you.
+- **Portals**: a blue ring and its partner. Drive (or fly) into the blue one and you come
+  out of the other's centre going just as fast, the same way, level (and lifted clear if a wheel
+  would be in the ground). One-way; the camera jumps with you.
 - **Belts** (conveyors, dark with moving ribs): the surface moves, green ribs to the right, red to
   the left. Its speed adds to yours; hold both pedals and it carries you.
 - **Plank walls and floors** with a speed plate (km/h): hit them at least that fast and they
