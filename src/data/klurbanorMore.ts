@@ -297,27 +297,36 @@ const baklangeshoppet: PuzzleLevel = {
 }
 
 /**
- * 51 · Ringkedjan. A chasm no jump can cross, and rings hanging over it: off the kicker into the
- * first, out of it into the next, and so on across. Each ring keeps your speed, so only the right
- * speed off the kicker strings the jumps together.
+ * 51 · Ringkedjan. A chasm no jump can cross, strung with rings and tiny trampoline islands:
+ * off the kicker into the first ring, out over an island, bounce into the next ring, and again.
+ * Rings and trampolines keep your speed along, so it is all set by how fast you leave the kicker.
  */
 const ringkedjan: PuzzleLevel = {
   id: 'n51',
   name: 'Ringkedjan',
-  hint: 'Ring för ring över klyftan. Hitta rätt fart på hoppet.',
+  hint: 'Ring, studs, ring, studs. Farten från hoppet bär hela vägen: hitta rätt.',
   theme: 'stunt',
   geom: {
     bottom: -30,
     polygons: [
       [[-14, WALL], [-12, WALL], [-12, 0], [14, 0], ...kicker(14, 0, 4, 1.5).slice(1), [18, -40], [-14, -40]],
+      pillar(51, 57, 0),
+      pillar(91, 97, 0),
       [[110, -40], [110, 0], [140, 0], [140, WALL], [144, WALL], [144, -40]],
     ],
-    portals: [{ x: 28, y: 3, tx: 50, ty: 8 }],
+    pads: [
+      { kind: 'bounce', x0: 51, x1: 57, y: 0, power: 14 },
+      { kind: 'bounce', x0: 91, x1: 97, y: 0, power: 14 },
+    ],
+    portals: [
+      { x: 28, y: 3, tx: 50, ty: 8 },
+      { x: 73, y: 5, tx: 90, ty: 8 },
+    ],
   },
   start: { x: 0, y: 0 },
-  gems: [{ x: 6, y: 1.5 }],
-  goal: { x: 130, y: 1 },
-  plan: [{ x: 130, speed: 8 }],
+  gems: [{ x: 6, y: 1.5 }, { x: 64, y: 12 }, { x: 104, y: 12 }],
+  goal: { x: 126, y: 1 },
+  plan: [{ x: 126, speed: 10 }],
 }
 
 /**
@@ -343,12 +352,91 @@ const frittFall: PuzzleLevel = {
     doors: [{ poly: block(104, 0, 105, WALL), key: 0 }],
   },
   start: { x: 0, y: 20 },
-  gems: [{ x: 81, y: -6.5 }, { x: 14, y: 21.5 }, { x: 116, y: 1.5 }],
+  gems: [{ x: 85.5, y: -3.5 }, { x: 14, y: 21.5 }, { x: 116, y: 1.5 }],
   goal: { x: 122, y: 1 },
   plan: [{ x: 30, speed: 3 }, { x: 122, speed: 4 }],
 }
 
-export const MORE_LEVELS: PuzzleLevel[] = [portalen, hissringen, portalhissen, tvaRingar, medvind, rulltrappan, krossa, golvetGerVika, brackligaBron, bakvagen, baklangeshoppet]
+/**
+ * 53 · Glaskupan. A gem shut in a plank box on a pillar in the pit. Jump into it hard enough and
+ * you go through it, gem and all, onto the pillar; too gently and you bounce off into the pit,
+ * where a ring puts you back at the start to try again.
+ */
+const glaskupan: PuzzleLevel = {
+  id: 'n53',
+  name: 'Glaskupan',
+  hint: 'Stenen sitter i en plankkupa. Hoppa in i den med fart, annars studsar du av.',
+  theme: 'woods',
+  geom: {
+    bottom: -30,
+    polygons: [
+      [[-14, WALL], [-12, WALL], [-12, 0], [14, 0], ...kicker(14, 0, 4, 1.5).slice(1), [18, -10], [58, -10], [58, 0], [100, 0], [100, WALL], [104, WALL], [104, -40], [-14, -40]],
+      [[27, -10], [27, 0], [44, 0], ...kicker(44, 0, 4, 1.2).slice(1), [48, -10]],
+    ],
+    breakables: [{ poly: block(27, 0, 30, 5.5), speed: 7.5 }],
+    portals: [
+      { x: 25.2, y: -8.4, tx: -4, ty: 1.6 },
+      { x: 56.2, y: -8.4, tx: -8, ty: 1.6 },
+    ],
+  },
+  start: { x: 0, y: 0 },
+  gems: [{ x: 28.5, y: 2 }, { x: 40, y: 1.5 }, { x: 80, y: 1.5 }],
+  goal: { x: 90, y: 1 },
+  plan: [{ x: 90, speed: 30 }],
+}
 
-/** Still being built: not in the game yet. */
-export const DRAFT_LEVELS: PuzzleLevel[] = [ringkedjan, frittFall]
+/**
+ * 54 · Bagagekarusellen. Two belts, one above the other, going opposite ways, and a ring that
+ * takes the bottom one back to the top: a carousel. One gem rides round on the lower belt, so
+ * drop off the top gently the first time and go round. Then full gas off the end, with the belt.
+ */
+const bagagekarusellen: PuzzleLevel = {
+  id: 'n54',
+  name: 'Bagagekarusellen',
+  hint: 'Åk ett varv på karusellen först. Sen full gas med bandet över gapet.',
+  theme: 'stunt',
+  geom: {
+    bottom: -30,
+    polygons: [
+      [[-20, WALL], [-16, WALL], [-16, 0], [48, 0], [48, -40], [-20, -40]],
+      block(-16, 9, 40, 10),
+      [[52, -40], [52, 8], [90, 8], [90, WALL], [94, WALL], [94, -40]],
+    ],
+    pads: [
+      { kind: 'belt', x0: 0, x1: 40, y: 10, power: 4 },
+      { kind: 'belt', x0: -10, x1: 46, y: 0, power: -4 },
+    ],
+    portals: [{ x: -6, y: 1.6, tx: -11, ty: 11.6 }],
+  },
+  start: { x: -2, y: 10 },
+  gems: [{ x: 20, y: 1.5 }, { x: 30, y: 11.5 }, { x: 72, y: 9.5 }],
+  goal: { x: 80, y: 9 },
+  plan: [{ x: 41, speed: 3 }, { x: -9, speed: -1, hold: true }, { x: 80, speed: 30 }],
+}
+
+/**
+ * 55 · Tidsfönstret. The ring drops you out high over a chasm, where a ferry shuttles to and fro.
+ * Come out when the ferry is under you and it carries you across; come out a moment wrong and
+ * there is nothing below. Watch the ferry, then go.
+ */
+const tidsfonstret: PuzzleLevel = {
+  id: 'n55',
+  name: 'Tidsfönstret',
+  hint: 'Titta på färjan. Åk in i ringen när den är under utgången.',
+  theme: 'canyon',
+  geom: {
+    bottom: -30,
+    polygons: [
+      [[-14, WALL], [-12, WALL], [-12, 0], [22, 0], [22, -40], [-14, -40]],
+      [[62, -40], [62, 0], [90, 0], [90, WALL], [94, WALL], [94, -40]],
+    ],
+    portals: [{ x: 19, y: 1.6, tx: 33, ty: 7 }],
+    movers: [{ x0: 29, x1: 39, y: 0, dx: 23, dy: 0, period: 16, dwell: 0.15 }],
+  },
+  start: { x: 0, y: 0 },
+  gems: [{ x: 8, y: 1.5 }, { x: 48, y: 1.6 }, { x: 74, y: 1.5 }],
+  goal: { x: 82, y: 1 },
+  plan: [{ x: 10, speed: 3, wait: 13 }, { x: 20, speed: 3 }, { x: 30, speed: 0, wait: 24.5 }, { x: 82, speed: 3 }],
+}
+
+export const MORE_LEVELS: PuzzleLevel[] = [portalen, hissringen, portalhissen, tvaRingar, medvind, rulltrappan, krossa, golvetGerVika, brackligaBron, bakvagen, baklangeshoppet, ringkedjan, frittFall, glaskupan, bagagekarusellen, tidsfonstret]

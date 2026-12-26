@@ -13,7 +13,7 @@ case "$1" in
     cat .levelwork/d.txt
     node scripts/klur-svg2png.cjs .levelwork/d-$2.svg ;;
   probe)
-    LEVEL=$2 T=${3:-40} PLAN="$4" SIM=klurprobe npx vitest run > .levelwork/probe.log 2>&1 || tail -30 .levelwork/probe.log
+    LEVEL=$2 T=${3:-40} PLAN="$4" TRACE="$TRACE" SIM=klurprobe npx vitest run > .levelwork/probe.log 2>&1 || tail -30 .levelwork/probe.log
     cat .levelwork/probe.txt ;;
   shot)
     shift
