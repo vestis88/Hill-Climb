@@ -4,6 +4,7 @@ import { environment, heightFor, puddlesFor } from '../src/data/environments'
 import { applyUpgrades } from '../src/data/upgrades'
 import { vehicleEntry } from '../src/data/vehicles'
 import { stageTime } from '../src/sim/stage'
+import { puzzleLevel } from '../src/data/klurbanor'
 
 const days = (from: string, n: number) => Array.from({ length: n }, (_, i) => {
   const [y, m, d] = from.split('-').map(Number)
@@ -20,6 +21,13 @@ describe('daily challenge (owner: 500 m race and endless, two random vehicles at
     expect(new Set(month.map((d) => d.env.id)).size).toBeGreaterThanOrEqual(4)
     expect(new Set(month.map((d) => d.style)).size).toBeGreaterThanOrEqual(4)
     expect(new Set(month.map((d) => d.env.seed)).size).toBe(31)
+  })
+
+  it('has a Klurbana of the day: a real level, the same for everyone, varying from day to day', () => {
+    expect(dailyFor('2027-03-14').puzzle).toEqual(dailyFor(new Date(2027, 2, 14)).puzzle)
+    const month = days('2027-03-01', 31).map((d) => dailyFor(d).puzzle)
+    for (const p of month) expect(puzzleLevel(p.level), p.level).toBeDefined()
+    expect(new Set(month.map((p) => p.level)).size).toBeGreaterThanOrEqual(12)
   })
 
   it('uses two different vehicles, each tuned around level 5 with the same total', () => {

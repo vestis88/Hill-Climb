@@ -269,10 +269,10 @@ export function showTracks(el: HTMLElement, v: TracksView): void {
 export interface DailyView {
   coins: number
   title: string
-  events: { id: 'race' | 'endless'; name: string; blurb: string; note: string; on: boolean; preview(c: HTMLCanvasElement): void }[]
+  events: { id: 'race' | 'endless' | 'puzzle'; name: string; blurb: string; note: string; on: boolean; preview(c: HTMLCanvasElement): void }[]
   track: (c: HTMLCanvasElement) => void
   canDrive: boolean
-  onGo(id: 'race' | 'endless'): void
+  onGo(id: 'race' | 'endless' | 'puzzle'): void
   onHome(): void
 }
 
@@ -292,7 +292,7 @@ export function showDaily(el: HTMLElement, v: DailyView): void {
   el.onclick = (e) => {
     const b = (e.target as HTMLElement).closest('button')
     if (!b || b.disabled) return
-    if (b.dataset.go) v.onGo(b.dataset.go as 'race' | 'endless')
+    if (b.dataset.go) v.onGo(b.dataset.go as 'race' | 'endless' | 'puzzle')
     else if (b.dataset.act === 'home') v.onHome()
   }
 }

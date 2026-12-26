@@ -324,6 +324,11 @@ for everyone: every upgrade between level 3 and 7, adding up to 20 (the family's
 not count). Pick an event in the garage under "Dagens utmaning" and press Kör; it works in rounds
 too (everyone drives the set vehicle). Coins are earned as usual.
 
+A third event, **Dagens klurbana**: the date also picks one of the Klurbanor (any of them, open
+or not), raced on time in the Runabout at the Klurbanor's usual tuning. Its times are kept for the
+day (and in the "Dagens" tab, under Klurbana), apart from the level's own records; finishing it
+does not open the level or pay the first-time coins, and there is no "Nästa" button.
+
 Records, ghosts and highscores are kept under the date (a "Dagens" tab in Topplista), and dropped
 after two weeks. Quality: a variant steeper than its base map is never used (the next variant of
 the same date is tried instead); tests check a year of dates against that, and a scripted driver

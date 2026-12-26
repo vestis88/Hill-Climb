@@ -152,7 +152,7 @@ let menu: Menu = 'home'
 type Mode = 'garage' | 'driving' | 'ending' | 'results' | 'tuning' | 'settings' | 'scores' | 'replay' | 'duel'
 let mode: Mode = 'garage'
 /** Today's challenge, when one of its two events is picked in the garage (not saved). */
-let daily: 'race' | 'endless' | null = null
+let daily: 'race' | 'endless' | 'puzzle' | null = null
 /** A Klurbana being played (data/klurbanor.ts), or null. */
 let puzzle: PuzzleLevel | null = null
 /** Klurbanor are timed, with their own records per level. */
@@ -172,7 +172,7 @@ function puzzleEnv(level: PuzzleLevel): Environment {
 }
 /** The Klurbana after the one being played, when it is open (for the "Nästa" button). */
 function nextPuzzle(): PuzzleLevel | undefined {
-  if (!puzzle) return undefined
+  if (!puzzle || daily) return undefined
   const i = LEVELS.indexOf(puzzle) + 1
   return i < LEVELS.length && puzzleOpen(i) ? LEVELS[i] : undefined
 }
@@ -231,7 +231,7 @@ function recordEnvId(): string {
 }
 /** The track's name for screens: the map, or "Dagens lopp · Frostpasset". */
 function trackName(): string {
-  if (puzzle) return `Klurbana · ${puzzle.name}`
+  if (puzzle) return `${daily ? 'Dagens klurbana' : 'Klurbana'} · ${puzzle.name}`
   if (cup) return `Tävling, bana ${cup.index + 1} av ${CUP_TRACKS} · ${currentEnv().name}${currentMode().length ? ` · ${currentMode().name}` : ''}`
   return daily ? `${daily === 'race' ? 'Dagens lopp' : 'Dagens oändliga'} · ${currentEnv().name}` : currentEnv().name
 }
@@ -449,6 +449,22 @@ function openMenu(m: Menu): void {
   openGarage()
 }
 
+/** Today's Klurbana on the daily screen: the level, and who has the best time today. */
+function dailyPuzzleEvent() {
+  const d = today()
+  const l = puzzleLevel(d.puzzle.level)!
+  const key = recordKey(d.id, PUZZLE_MODE.id)
+  const leader = PLAYERS.map((p) => ({ name: p.name, t: playerTime(save, p.name, key) })).filter((r) => r.t < Infinity).sort((a, b) => a.t - b.t)[0]
+  return {
+    id: 'puzzle' as const,
+    name: `Dagens klurbana · ${l.name}`,
+    blurb: `Klurbana ${LEVELS.indexOf(l) + 1}: alla ${l.gems.length} stenar och målet, på tid`,
+    note: leader ? `Bäst i dag: ${leader.name} ${formatTime(leader.t)}` : 'Ingen har kört än',
+    on: daily === 'puzzle',
+    preview: (c: HTMLCanvasElement) => drawLevelPreview(c, l, puzzleEnv(l)),
+  }
+}
+
 /** Today's challenge's line: track, terrain style and weather. */
 function dailyTitle(): string {
   const d = today()
@@ -513,7 +529,7 @@ function openGarage(justBought?: UpgradeId): void {
       canDrive,
       title: dailyTitle(),
       track: (c) => drawEnvironmentPreview(c, d.env, heightFor(d.env)),
-      events: (['race', 'endless'] as const).map((id) => {
+      events: [...(['race', 'endless'] as const).map((id) => {
         const v = vehicleEntry(d[id].vehicle)
         const key = recordKey(d.id, id === 'race' ? 'race500' : 'endless')
         const results = PLAYERS.map((p) => ({ name: p.name, t: playerTime(save, p.name, key), m: playerBest(save, p.name, d.id) }))
@@ -526,10 +542,10 @@ function openGarage(justBought?: UpgradeId): void {
           on: daily === id,
           preview: (c: HTMLCanvasElement) => drawVehiclePreview(c, v.base),
         }
-      }),
+      }), dailyPuzzleEvent()],
       onGo: (id) => {
         daily = id
-        puzzle = null
+        puzzle = id === 'puzzle' ? puzzleLevel(d.puzzle.level) ?? null : null
         startRound()
       },
       onHome: goHome,
@@ -600,7 +616,7 @@ function openGarage(justBought?: UpgradeId): void {
       },
       track: puzzle ? {
         id: env.id,
-        name: `Klurbana: ${puzzle.name}`,
+        name: `${daily ? 'Dagens klurbana' : 'Klurbana'}: ${puzzle.name}`,
         detail: `${puzzle.gems.length} stenar, sen målflaggan`,
         note: (() => {
           const t = playerTime(save, currentPlayer(), currentKey())
@@ -674,8 +690,10 @@ function openScores(envId: string, modeId: string): void {
   const d = today()
   const isDaily = envId === d.id
   const env = isDaily ? { id: d.id } : environment(envId)
-  const modes = isDaily ? MODES.filter((x) => x.id === 'endless' || x.id === 'race500') : MODES
+  const modes: GameMode[] = isDaily ? [...MODES.filter((x) => x.id === 'endless' || x.id === 'race500'), PUZZLE_MODE] : MODES
   const m = modes.find((x) => x.id === modeId) ?? modes[0]
+  // Races and Klurbanor are on time; endless runs on distance.
+  const timed = !!m.length || m.id === PUZZLE_MODE.id
   const key = recordKey(env.id, m.id)
   showScores(scoresEl, {
     family: familyTable(),
@@ -685,10 +703,10 @@ function openScores(envId: string, modeId: string): void {
     mode: m.id,
     rows: save.scores
       .filter((s) => s.env === env.id && (s.mode ?? 'endless') === m.id)
-      .map((s) => ({ name: s.name, colour: playerColour(s.name), vehicle: vehicleEntry(s.vehicle).name, result: s.time !== undefined ? formatTime(s.time) : m.length ? `Ej i mål · ${Math.floor(s.distance)} m` : `${Math.floor(s.distance)} m` })),
+      .map((s) => ({ name: s.name, colour: playerColour(s.name), vehicle: vehicleEntry(s.vehicle).name, result: s.time !== undefined ? formatTime(s.time) : timed ? `Ej i mål · ${Math.floor(s.distance)} m` : `${Math.floor(s.distance)} m` })),
     bests: PLAYERS.map((p) => {
       const t = playerTime(save, p.name, key)
-      return { name: p.name, colour: playerColour(p.name), replay: !!loadGhost(p.name, key, 'best') && !isDaily, result: m.length ? (t < Infinity ? formatTime(t) : '–') : `${Math.floor(playerBest(save, p.name, env.id))} m` }
+      return { name: p.name, colour: playerColour(p.name), replay: !!loadGhost(p.name, key, 'best') && !isDaily, result: timed ? (t < Infinity ? formatTime(t) : '–') : `${Math.floor(playerBest(save, p.name, env.id))} m` }
     }),
     onReplay: (name) => startReplay(name, key, () => openScores(envId, modeId)),
     onTrack: (id) => openScores(id, m.id),
@@ -981,7 +999,8 @@ function finishRun(): void {
   // Missions done in this run pay their coins and make way for new ones.
   const missionsDone = counts && !puzzle ? checkMissions(me, { ...run.stats, distance, env: currentEnv().id, coins: total }) : []
   // The first time the family finishes a Klurbana: coins, and the next one opens.
-  if (counts && puzzle && time !== undefined && !save.unlocked.includes(`klur:${puzzle.id}`)) {
+  // (Not on today's challenge: that is for the time, and the level may not be open yet.)
+  if (counts && puzzle && !daily && time !== undefined && !save.unlocked.includes(`klur:${puzzle.id}`)) {
     save.unlocked.push(`klur:${puzzle.id}`)
     earn(save, PUZZLE_REWARD)
     missionsDone.push({ text: `${puzzle.name} klarad${LEVELS[LEVELS.indexOf(puzzle) + 1] ? ', nästa bana öppnad' : ''}`, reward: PUZZLE_REWARD })

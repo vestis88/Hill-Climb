@@ -3,6 +3,7 @@ import { BASE_LEVELS, type Levels, type UpgradeId } from './upgrades'
 import { VEHICLES } from './vehicles'
 import { pickAtmosphere, WEATHER_GRIP, type Atmosphere } from './weather'
 import { TERRAIN_FRICTION } from '../sim/terrain'
+import { LEVELS } from './klurbanor'
 
 /**
  * Dagens utmaning (the daily challenge): a new track every day, the same on every device,
@@ -16,7 +17,7 @@ import { TERRAIN_FRICTION } from '../sim/terrain'
  * - the time of day and weather (data/weather.ts): rain and snow cut the grip.
  * Then two events on that track: a 500 m race and an endless run, each with its own vehicle
  * (two different ones) at a balanced tuning that is the same for everyone (it ignores the
- * family's own upgrades). A track that comes out too steep is never used: the next variant
+ * family's own upgrades). And a third: one of the Klurbanor, picked by the date, raced on time. A track that comes out too steep is never used: the next variant
  * of the same date is tried instead (tests/daily.test.ts drives a year of them).
  */
 
@@ -37,6 +38,8 @@ export interface Daily {
   env: Environment
   race: DailyEvent
   endless: DailyEvent
+  /** Dagens klurbana: a Klurbana picked by the date (its id), on the clock. */
+  puzzle: DailyEvent & { level: string }
 }
 
 /** Base maps and how often they come up. */
@@ -154,7 +157,10 @@ export function dailyFor(day: Date | string = new Date()): Daily {
   const atmosphere = pickAtmosphere(chosen.env, () => rand(date, salt++))
   const grip = (chosen.env.groundFriction ?? TERRAIN_FRICTION) * WEATHER_GRIP[atmosphere.weather]
   const env = { ...chosen.env, groundFriction: grip }
-  const daily: Daily = { date, id: `daily-${date}`, style: chosen.style, atmosphere, env, race: event(first, 60), endless: event(second, 70) }
+  // The Klurbana: any of them (every one has been finished by the scripted driver), in the
+  // vehicle they are made for.
+  const puzzle = { level: LEVELS[Math.floor(rand(date, 90) * LEVELS.length)].id, vehicle: 'runabout', levels: { ...BASE_LEVELS } }
+  const daily: Daily = { date, id: `daily-${date}`, style: chosen.style, atmosphere, env, race: event(first, 60), endless: event(second, 70), puzzle }
   cache.set(date, daily)
   return daily
 }
