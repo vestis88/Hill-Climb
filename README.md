@@ -219,6 +219,29 @@ The levels:
 - **39 · Finalen**: full speed over a crumbling bridge, brake for the trampoline, crawl into the
   updraft, then wait for the ferry over the last chasm.
 
+From 40 on, three new pieces (`src/data/klurbanorMore.ts`):
+
+- **Portals**: a blue ring and its orange partner. Drive (or fly) into the blue one and you come
+  out of the orange one going just as fast, the same way. One-way; the camera jumps with you.
+- **Belts** (conveyors, dark with moving ribs): the surface moves, green ribs to the right, red to
+  the left. Its speed adds to yours; hold both pedals and it carries you.
+- **Plank walls and floors** with a speed plate (km/h): hit them at least that fast and they
+  smash (costing a quarter of your speed); slower and they are solid.
+
+- **40 · Portalen**: a ring over a chasm; the speed you go in decides where you land on the island.
+- **41 · Hissringen**: the jump from the start lands in a ring that leads back up a higher hill,
+  with a boost strip; from there the jump clears the ring and the wall.
+- **42 · Portalhissen**: three floors up, bouncing gently off a trampoline into a ring each time.
+- **43 · Två ringar**: the key is on a ledge high above; the ring up there is behind the start.
+- **44 · Medvind**: a belt your way makes the car faster than its top speed for a wide chasm.
+- **45 · Rulltrappan**: a belt up a slope too steep to drive; stand still on it.
+- **46 · Krossa**: a plank wall at 40 km/h in a tunnel; back up for a run-up.
+- **47 · Golvet ger vika**: the key is under a plank floor that only a hard landing (off a
+  trampoline) goes through; a ring leads back up.
+- **48 · Bräckliga bron**: plank bridges that break at speed, then a plank wall that needs it.
+- **49 · Bakvägen**: rings keep the direction too: jump the dip, then back into its ring.
+- **50 · Baklängeshoppet**: the goal is behind you, over a gorge: reverse with the belt.
+
 Klurbanor show the speed in km/h under the gem counter, for learning what each jump needs, and
 after finishing one a **Nästa: …** button goes straight on to the next level.
 
@@ -231,8 +254,10 @@ level to the goal with it, and checks that the wrong approach fails (too fast on
 slow on level 2, rushing level 3, driving straight at the wall on level 4, and the speed windows
 and wrong routes of the levels after). The special pieces are in `src/sim/level.ts` (pads, doors,
 crumbles, ice) and `src/sim/world.ts` (`levelPieces`, `openDoor`); the run opens a door when its
-key gem is taken. The plan can also `coast`, and wait to drop `below` a height (riding a plank
-down).
+key gem is taken. The plan can also `coast`, `hold` both pedals (riding a belt), and wait to drop `below` a
+height (riding a plank down). Designing levels: `scripts/klur.sh` drives plans and draws the
+level with each path (`plan`), logs speeds between portal passes (`probe`), and takes in-game
+screenshots (`shot`); its output goes to `.levelwork/`.
 
 ### The run
 

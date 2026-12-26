@@ -3,11 +3,9 @@
  * older pieces). Same rules as the rest (src/data/klurbanor.ts): each has a plan the scripted
  * driver can finish, and tests/klurbanor.test.ts shows the wrong way failing.
  */
-import { block, ground, kicker, pillar, planks, ramp, spike, type PuzzleLevel } from './klurbanor'
+import { block, kicker, pillar, ramp, type PuzzleLevel } from './klurbanor'
 
 const WALL = 30
-const PI = Math.PI
-void block; void ground; void kicker; void pillar; void planks; void ramp; void spike; void PI
 
 /**
  * 40 · Portalen. A chasm far too wide to jump, and a blue ring at its edge: drive in and you come
@@ -248,4 +246,109 @@ const brackligaBron: PuzzleLevel = {
   plan: [{ x: 52, speed: 6 }, { x: 94, speed: 30 }],
 }
 
-export const MORE_LEVELS: PuzzleLevel[] = [portalen, hissringen, portalhissen, tvaRingar, medvind, rulltrappan, krossa, golvetGerVika, brackligaBron]
+/**
+ * 49 · Bakvägen. A ring keeps which way you are going, too. Roll into the one in the dip and you
+ * come out heading right, into a ring that sends you back to the start. Jump the dip instead, and
+ * back into the ring: you come out heading left, the way the goal is.
+ */
+const bakvagen: PuzzleLevel = {
+  id: 'n49',
+  name: 'Bakvägen',
+  hint: 'Du kommer ut åt samma håll som du åkte in. Vilket håll ska du åt?',
+  theme: 'stunt',
+  geom: {
+    bottom: -30,
+    polygons: [
+      [[-14, WALL], [-12, WALL], [-12, 0], [21, 0], ...kicker(21, 0, 4, 0.8).slice(1), [25, -3], [31, -3], [31, 0], [44, 0], [44, WALL], [50, WALL], [50, 0], [100, 0], [100, WALL], [104, WALL], [104, -40], [-14, -40]],
+    ],
+    portals: [
+      { x: 28, y: -1.4, tx: 80, ty: 3 },
+      { x: 90, y: 1.6, tx: -4, ty: 3 },
+    ],
+  },
+  start: { x: 0, y: 0 },
+  gems: [{ x: 8, y: 1.5 }, { x: 38, y: 1.5 }, { x: 70, y: 1.5 }],
+  goal: { x: 60, y: 1 },
+  plan: [{ x: 38, speed: 12 }, { x: 28, speed: -4 }, { x: 60, speed: -4 }],
+}
+
+/**
+ * 50 · Baklängeshoppet. The gorge is behind you and the goal on its far side, lower down. Even
+ * reversing flat out you would fall short. But the floor is a belt running backwards: reverse
+ * with it, and its speed adds to yours.
+ */
+const baklangeshoppet: PuzzleLevel = {
+  id: 'n50',
+  name: 'Baklängeshoppet',
+  hint: 'Målet är bakom dig. Backa med bandet, så går det dubbelt så fort.',
+  theme: 'canyon',
+  geom: {
+    bottom: -30,
+    polygons: [
+      [[-80, WALL], [-76, WALL], [-76, -8], [-34, -8], [-34, -40], [-80, -40]],
+      [[-16, -40], [-16, 0], [50, 0], [50, WALL], [54, WALL], [54, -40]],
+    ],
+    pads: [{ kind: 'belt', x0: -16, x1: 30, y: 0, power: -7 }],
+  },
+  start: { x: 0, y: 0 },
+  gems: [{ x: 42, y: 1.5 }, { x: -26, y: -2 }, { x: -50, y: -6.5 }],
+  goal: { x: -60, y: -7 },
+  plan: [{ x: 44, speed: 4 }, { x: -60, speed: -30 }],
+}
+
+/**
+ * 51 · Ringkedjan. A chasm no jump can cross, and rings hanging over it: off the kicker into the
+ * first, out of it into the next, and so on across. Each ring keeps your speed, so only the right
+ * speed off the kicker strings the jumps together.
+ */
+const ringkedjan: PuzzleLevel = {
+  id: 'n51',
+  name: 'Ringkedjan',
+  hint: 'Ring för ring över klyftan. Hitta rätt fart på hoppet.',
+  theme: 'stunt',
+  geom: {
+    bottom: -30,
+    polygons: [
+      [[-14, WALL], [-12, WALL], [-12, 0], [14, 0], ...kicker(14, 0, 4, 1.5).slice(1), [18, -40], [-14, -40]],
+      [[110, -40], [110, 0], [140, 0], [140, WALL], [144, WALL], [144, -40]],
+    ],
+    portals: [{ x: 28, y: 3, tx: 50, ty: 8 }],
+  },
+  start: { x: 0, y: 0 },
+  gems: [{ x: 6, y: 1.5 }],
+  goal: { x: 130, y: 1 },
+  plan: [{ x: 130, speed: 8 }],
+}
+
+/**
+ * 52 · Fritt fall. A ring keeps your speed, all of it. Drop down the shaft into the ring at its
+ * foot, and you come out of the other as fast as you fell: fast enough to go through the plank
+ * floor under it, down to the key. Jump the shaft instead and you only find the door shut.
+ */
+const frittFall: PuzzleLevel = {
+  id: 'n52',
+  name: 'Fritt fall',
+  hint: 'Ringen behåller farten. Fall långt in i den, så kommer du ut med kraft.',
+  theme: 'canyon',
+  geom: {
+    bottom: -30,
+    polygons: [
+      [[-14, WALL], [-12, WALL], [-12, 20], [30, 20], [30, 0], [40, 0], [40, 14], ...ramp(40, 14, 70, 0).slice(1), [78, 0], [78, -8], [90, -8], [90, 0], [130, 0], [130, WALL], [134, WALL], [134, -40], [-14, -40]],
+    ],
+    portals: [
+      { x: 35, y: 2.4, tx: 84, ty: 5, r: 2.2 },
+      { x: 87, y: -6.4, tx: 95, ty: 1.6 },
+    ],
+    breakables: [{ poly: block(78, -0.6, 90, 0), speed: 15 }],
+    doors: [{ poly: block(104, 0, 105, WALL), key: 0 }],
+  },
+  start: { x: 0, y: 20 },
+  gems: [{ x: 81, y: -6.5 }, { x: 14, y: 21.5 }, { x: 116, y: 1.5 }],
+  goal: { x: 122, y: 1 },
+  plan: [{ x: 30, speed: 3 }, { x: 122, speed: 4 }],
+}
+
+export const MORE_LEVELS: PuzzleLevel[] = [portalen, hissringen, portalhissen, tvaRingar, medvind, rulltrappan, krossa, golvetGerVika, brackligaBron, bakvagen, baklangeshoppet]
+
+/** Still being built: not in the game yet. */
+export const DRAFT_LEVELS: PuzzleLevel[] = [ringkedjan, frittFall]
