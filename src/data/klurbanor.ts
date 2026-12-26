@@ -1,4 +1,5 @@
 import type { LevelGeom, Pt } from '../sim/level'
+import { MORE_LEVELS } from './klurbanorMore'
 
 /**
  * Klurbanor (puzzle tracks): hand-made levels where the route matters more than top speed.
@@ -564,7 +565,7 @@ const isbanan: PuzzleLevel = {
 }
 
 /** Crumbling planks side by side from x0, each `w` long. */
-function planks(x0: number, n: number, y: number, delay: number, w = 4): { x0: number; x1: number; y: number; delay: number }[] {
+export function planks(x0: number, n: number, y: number, delay: number, w = 4): { x0: number; x1: number; y: number; delay: number }[] {
   return Array.from({ length: n }, (_, i) => ({ x0: x0 + i * w, x1: x0 + (i + 1) * w, y, delay }))
 }
 
@@ -1377,6 +1378,6 @@ const finalen: PuzzleLevel = {
 const LEVELS_RAW: PuzzleLevel[] = [tvaVagar, stopp, lagtITak, gungan, loopenEllerGropen, trappan, fonstret, nalsogat, avsatserna, mastarprovet, gungbradan, dubbelloopen, studsmattan, nyckeln, isbanan, rasbron, turbo, gruvan, raset, bergOchDal, mastarverket, hissen, vinden, manhoppet, farjorna, uppOchNer, takdans, rasvind, nyckelhissen, studstornet, isloopen, tungaHoppet, spegelvagen, byvind, rasgropen, studsstegen, tyngdlost, klattringen, finalen]
 
 /** Every Klurbana, in order (each one opens when the one before is done). */
-export const LEVELS: PuzzleLevel[] = [...LEVELS_RAW]
+export const LEVELS: PuzzleLevel[] = [...LEVELS_RAW, ...MORE_LEVELS]
 
 export const puzzleLevel = (id: string) => LEVELS.find((l) => l.id === id)

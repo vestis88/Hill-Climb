@@ -397,12 +397,13 @@ export class Run {
     }
   }
 
-  /** Klurbanor: the closed doors and the crumbling planks where they are now (the head hits them too). */
+  /** Klurbanor: the closed doors, unbroken walls and the crumbling planks where they are now (the head hits them too). */
   private solidPieces(): [number, number][][] {
     const geom = this.options.level?.geom
-    if (!geom?.doors && !geom?.crumbles && !geom?.movers) return []
+    if (!geom?.doors && !geom?.crumbles && !geom?.movers && !geom?.breakables) return []
     const p = this.sim.pieces()
     const out: [number, number][][] = (geom.doors ?? []).filter((_, i) => p.doors[i]).map((d) => d.poly)
+    geom.breakables?.forEach((w, i) => p.breakables[i] === null && out.push(w.poly))
     geom.crumbles?.forEach((c, i) => {
       const q = p.crumbles[i]
       if (!q) return

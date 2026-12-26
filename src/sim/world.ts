@@ -1,5 +1,5 @@
 import { Box, Chain, Edge, Polygon, RevoluteJoint, Vec2, World, type Body, type Fixture } from 'planck'
-import { moverOffset, padPolygon, type LevelGeom, type Pad } from './level'
+import { moverOffset, padPolygon, PORTAL_R, type LevelGeom, type Pad } from './level'
 import type { StuntObstacle } from './stunt'
 import { TerrainStreamer, TERRAIN_FRICTION } from './terrain'
 import type { HeightFn, Input, PuddleFn, SimState, VehicleSpec } from './types'
@@ -12,6 +12,8 @@ export const STEP = 1 / 60
 const ICE = 0.00008
 
 /** Seconds after a crumbling plank starts to fall that it breaks up and is gone. */
+/** Share of its speed the vehicle keeps when it smashes through a breakable wall. */
+export const SMASH_KEEP = 0.75
 const CRUMBLE_GONE = 1.4
 
 /** Ground is kept this far behind and ahead of the car, metres. */
@@ -71,6 +73,13 @@ export class Sim {
   private crumbles: { body: Body | null; touched: number | null; falling: number | null }[] = []
   /** Klurbanor's moving platforms (kinematic bodies). */
   private movers: Body[] = []
+  /** Klurbanor's breakable walls (null once smashed), and the step each was smashed at. */
+  private breakables: (Body | null)[] = []
+  private smashed: (number | null)[] = []
+  /** Set when the vehicle comes out of a portal; cleared once it is clear of every ring. */
+  private inPortal = false
+  /** The step the vehicle last went through a portal (renderer: flash, camera). */
+  private portalStep = -1
   private lastRaw: number[] = []
 
   constructor(readonly options: SimOptions) {
@@ -101,6 +110,12 @@ export class Sim {
         body.createFixture(new Box((m.x1 - m.x0) / 2, 0.225), { friction: options.groundFriction ?? TERRAIN_FRICTION })
         this.movers.push(body)
       }
+      options.level.breakables?.forEach((w, i) => {
+        const body = this.world.createBody({ userData: { track: true } })
+        body.createFixture(new Chain(w.poly.map(([px, py]) => new Vec2(px, py)), true), { friction: options.groundFriction ?? TERRAIN_FRICTION, userData: { breakable: i } })
+        this.breakables.push(body)
+        this.smashed.push(null)
+      })
       for (const c of options.level.crumbles ?? []) {
         const body = this.world.createBody({ position: new Vec2((c.x0 + c.x1) / 2, c.y - 0.225), userData: { track: true } })
         body.createFixture(new Box((c.x1 - c.x0) / 2, 0.225), { density: 3, friction: options.groundFriction ?? TERRAIN_FRICTION })
@@ -119,6 +134,26 @@ export class Sim {
     // start with too many revs spins the wheels (vehicle.gripScale).
     const { puddles } = options
     const amphibious = options.vehicle.amphibious
+    if (options.level?.pads?.some((p) => p.kind === 'belt') || options.level?.breakables) {
+      const mine = new Set([this.vehicle.chassis, ...this.vehicle.wheels])
+      const breakables = options.level.breakables ?? []
+      this.world.on('pre-solve', (contact) => {
+        const fa = contact.getFixtureA()
+        const fb = contact.getFixtureB()
+        // Conveyor belts: the contact's surface runs at the belt's speed.
+        const pad = ((fa.getUserData() ?? fb.getUserData()) as { pad?: Pad } | null)?.pad
+        if (pad?.kind === 'belt') contact.setTangentSpeed(pad.power ?? 4)
+        // Breakable walls: hit one fast enough and it gives way (from this contact on).
+        const ua = fa.getUserData() as { breakable?: number } | null
+        const ub = fb.getUserData() as { breakable?: number } | null
+        const i = ua?.breakable ?? ub?.breakable
+        if (i === undefined) return
+        const other = ua?.breakable !== undefined ? fb.getBody() : fa.getBody()
+        if (!mine.has(other)) return
+        if (this.smashed[i] === null && this.vehicle.chassis.getLinearVelocity().length() >= breakables[i].speed) this.smashed[i] = this.steps
+        if (this.smashed[i] !== null) contact.setEnabled(false)
+      })
+    }
     // Loops: only the part of the ring the car should be on is solid (see updateObstacles).
     if (options.obstacles) {
       this.world.on('pre-solve', (contact) => {
@@ -263,6 +298,15 @@ export class Sim {
         for (const b of bodies) b.applyForceToCenter(new Vec2(dir * 30 * b.getMass(), 0), true)
       }
     }
+    this.breakables.forEach((b, i) => {
+      if (b && this.smashed[i] !== null) {
+        this.world.destroyBody(b)
+        this.breakables[i] = null
+        // Smashing through costs speed.
+        for (const body of bodies) body.setLinearVelocity(Vec2.mul(body.getLinearVelocity(), SMASH_KEEP))
+      }
+    })
+    this.portals()
     this.options.level!.crumbles?.forEach((c, i) => {
       const s = this.crumbles[i]
       if (!s.body) return
@@ -300,6 +344,33 @@ export class Sim {
     }
   }
 
+  /**
+   * Portals: once the chassis is inside an entry ring, the whole vehicle moves to the exit ring,
+   * keeping its speed, spin and direction. Rings do nothing again until the vehicle is clear of
+   * all of them (so it never bounces straight back through an exit that is also an entry).
+   */
+  private portals(): void {
+    const portals = this.options.level!.portals
+    if (!portals) return
+    const c = this.vehicle.chassis.getPosition()
+    const near = (x: number, y: number, r: number) => (c.x - x) ** 2 + (c.y - y) ** 2 < r * r
+    if (this.inPortal) {
+      if (!portals.some((p) => near(p.x, p.y, (p.r ?? PORTAL_R) + 0.6) || near(p.tx, p.ty, (p.r ?? PORTAL_R) + 0.6))) this.inPortal = false
+      return
+    }
+    const p = portals.find((p) => near(p.x, p.y, p.r ?? PORTAL_R))
+    if (!p) return
+    const d = new Vec2(p.tx - p.x, p.ty - p.y)
+    for (const b of [this.vehicle.chassis, ...this.vehicle.wheels]) b.setTransform(Vec2.add(b.getPosition(), d), b.getAngle())
+    this.inPortal = true
+    this.portalStep = this.steps
+  }
+
+  /** The step the vehicle last came out of a portal (-1 if never). */
+  lastPortal(): number {
+    return this.portalStep
+  }
+
   /** Open a door (its key gem was taken). */
   openDoor(i: number): void {
     const d = this.doors[i]
@@ -309,8 +380,9 @@ export class Sim {
   }
 
   /** Which doors are still shut, and where each crumbling plank is now (renderer, head checks). */
-  pieces(): { doors: boolean[]; crumbles: ({ x: number; y: number; angle: number; touched: boolean } | null)[]; movers: { x: number; y: number }[] } {
+  pieces(): { doors: boolean[]; crumbles: ({ x: number; y: number; angle: number; touched: boolean } | null)[]; movers: { x: number; y: number }[]; breakables: (number | null)[] } {
     return {
+      breakables: this.breakables.map((b, i) => (b ? null : (this.smashed[i] ?? 0) * STEP)),
       movers: this.movers.map((b) => ({ x: b.getPosition().x, y: b.getPosition().y })),
       doors: this.doors.map((d) => d !== null),
       crumbles: this.crumbles.map((c) => {

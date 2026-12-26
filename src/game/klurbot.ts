@@ -49,7 +49,7 @@ const wrap = (a: number) => a - 2 * Math.PI * Math.round(a / (2 * Math.PI))
  * speed on the ground, full gas round loops, and keeping the nose level in the air.
  * Returns the path it drove and how the run ended.
  */
-export function drivePlan(level: PuzzleLevel, vehicleId = 'runabout', limit = 120): { run: Run; path: [number, number][]; step: number } {
+export function drivePlan(level: PuzzleLevel, vehicleId = 'runabout', limit = 120, onStep?: (run: Run, step: number) => void): { run: Run; path: [number, number][]; step: number } {
   const run = puzzleRun(level, puzzleSpec(vehicleId))
   const path: [number, number][] = []
   let k = 0
@@ -91,6 +91,7 @@ export function drivePlan(level: PuzzleLevel, vehicleId = 'runabout', limit = 12
       input = { gas: vx < p.speed - 1.2, brake: vx > p.speed + 0.3 }
     }
     run.step(input)
+    onStep?.(run, k)
     if (i % 6 === 0) path.push([s.chassis.x, s.chassis.y])
   }
   return { run, path, step: k }

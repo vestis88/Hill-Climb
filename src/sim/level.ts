@@ -19,8 +19,20 @@ export interface LevelGeom {
    * - bounce: a trampoline; touching it throws the vehicle up at `power` m/s.
    * - boost: speeds the vehicle up towards `power` m/s (negative pushes left).
    * - ice: almost no grip.
+   * - belt: a conveyor belt whose surface runs at `power` m/s (positive to the right): it
+   *   carries whatever stands on it, and adds to (or takes from) the speed of the wheels.
    */
   pads?: Pad[]
+  /**
+   * Portals: drive into the ring at (x, y) and you come out of the ring at (tx, ty), going
+   * just as fast the same way. One way only.
+   */
+  portals?: Portal[]
+  /**
+   * Breakable walls (and floors): solid, unless the vehicle hits one at `speed` m/s or more;
+   * then it shatters and lets it through.
+   */
+  breakables?: { poly: Pt[]; speed: number }[]
   /** Doors: solid until the gem with index `key` is taken (then they vanish). */
   doors?: { poly: Pt[]; key: number }[]
   /** Crumbling planks from x0 to x1 with their top at y: they fall `delay` seconds after a wheel first touches them. */
@@ -73,8 +85,20 @@ export function moverOffset(m: Mover, t: number): { x: number; y: number } {
   return { x: m.dx * k, y: m.dy * k }
 }
 
+export interface Portal {
+  x: number
+  y: number
+  tx: number
+  ty: number
+  /** The ring's radius (default 1.6). */
+  r?: number
+}
+
+/** The radius portals have when they do not say. */
+export const PORTAL_R = 1.6
+
 export interface Pad {
-  kind: 'bounce' | 'boost' | 'ice'
+  kind: 'bounce' | 'boost' | 'ice' | 'belt'
   x0: number
   x1: number
   y: number
