@@ -375,8 +375,8 @@ const glaskupan: PuzzleLevel = {
     ],
     breakables: [{ poly: block(27, 0, 30, 5.5), speed: 7.5 }],
     portals: [
-      { x: 25.2, y: -8.4, tx: -4, ty: 1.6 },
-      { x: 56.2, y: -8.4, tx: -8, ty: 1.6 },
+      { x: 25.2, y: -8.4, tx: -4, ty: 3 },
+      { x: 56.2, y: -8.4, tx: -8, ty: 3 },
     ],
   },
   start: { x: 0, y: 0 },
@@ -439,4 +439,131 @@ const tidsfonstret: PuzzleLevel = {
   plan: [{ x: 10, speed: 3, wait: 13 }, { x: 20, speed: 3 }, { x: 30, speed: 0, wait: 24.5 }, { x: 82, speed: 3 }],
 }
 
-export const MORE_LEVELS: PuzzleLevel[] = [portalen, hissringen, portalhissen, tvaRingar, medvind, rulltrappan, krossa, golvetGerVika, brackligaBron, bakvagen, baklangeshoppet, ringkedjan, frittFall, glaskupan, bagagekarusellen, tidsfonstret]
+/**
+ * 56 · Vägskälet. Off the kicker fast and you fly into the high ring, which leads up to the key;
+ * roll off it gently and you drop into the ring in the dip, which leads to the locked corridor
+ * and the goal. You need both roads, in the right order. From the key a ring brings you back.
+ */
+const vagskalet: PuzzleLevel = {
+  id: 'n56',
+  name: 'Vägskälet',
+  hint: 'Två ringar, två vägar. Fort till nyckeln, sakta till målet.',
+  theme: 'woods',
+  geom: {
+    bottom: -30,
+    polygons: [
+      [[-40, WALL], [-38, WALL], [-38, 0], [14, 0], ...kicker(14, 0, 4, 1.5).slice(1), [18, -3], [24, -3], [24, 0], [40, 0], [40, WALL], [44, WALL], [44, -40], [-40, -40]],
+      [[-34, 14], [-6, 14], [-6, 20], [-7, 20], [-7, 15], [-33, 15], [-33, 20], [-34, 20]],
+      [[50, -40], [50, 0], [100, 0], [100, WALL], [104, WALL], [104, -40]],
+    ],
+    portals: [
+      { x: 27, y: 2.6, tx: -28, ty: 16.4 },
+      { x: -11, y: 16.4, tx: 2, ty: 1.6 },
+      { x: 21, y: -1.4, tx: 60, ty: 2 },
+    ],
+    doors: [{ poly: block(78, 0, 79, WALL), key: 0 }],
+  },
+  start: { x: 0, y: 0 },
+  gems: [{ x: -20, y: 16 }, { x: 8, y: 1.5 }, { x: 88, y: 1.5 }],
+  goal: { x: 92, y: 1 },
+  plan: [{ x: 24, speed: 10 }, { x: -12, speed: 4 }, { x: 19, speed: 3 }, { x: 92, speed: 4 }],
+}
+
+/**
+ * 57 · Fabriken. Everything the belts and planks have taught, in one run: stand still up the
+ * escalator, gas with the belt at the top to smash the 54 km/h wall (it is out of reach without
+ * the belt), then ease off down the hill: the plank bridge at the bottom gives way at 36 km/h.
+ */
+const fabriken: PuzzleLevel = {
+  id: 'n57',
+  name: 'Fabriken',
+  hint: 'Stå still i rulltrappan, gasa med bandet in i muren, och sakta ner före bron.',
+  theme: 'canyon',
+  geom: {
+    bottom: -30,
+    polygons: [
+      [[-14, WALL], [-12, WALL], [-12, 0], [16, 0], [32, 11.2], [70, 11.2], ...ramp(70, 11.2, 100, 0).slice(1), [108, 0], [108, -40], [-14, -40]],
+      block(52, 15.2, 74, WALL),
+      [[128, -40], [128, 0], [150, 0], [150, WALL], [154, WALL], [154, -40]],
+    ],
+    pads: [
+      { kind: 'belt', x0: 8, x1: 16, y: 0, power: 3 },
+      { kind: 'belt', x0: 16, x1: 32, y: 0, y1: 11.2, power: 3 },
+      { kind: 'belt', x0: 34, x1: 60, y: 11.2, power: 6 },
+    ],
+    breakables: [
+      { poly: block(62, 11.2, 63, 15.2), speed: 15 },
+      { poly: block(108, -0.6, 118, 0), speed: 10 },
+      { poly: block(118, -0.6, 128, 0), speed: 10 },
+    ],
+  },
+  start: { x: 0, y: 0 },
+  gems: [{ x: 24, y: 7.5 }, { x: 66, y: 12.7 }, { x: 118, y: 1.5 }],
+  goal: { x: 140, y: 1 },
+  plan: [{ x: 11, speed: 3 }, { x: 32, speed: 3, hold: true }, { x: 70, speed: 30 }, { x: 130, speed: 6 }, { x: 140, speed: 4 }],
+}
+
+/**
+ * 58 · Lyftet. The lift takes you up the cliff, if you are on it when it sets off (miss it and you
+ * drop into the shaft, where a ring brings you back). At the top a belt runs to the edge: gas with
+ * it, because the jump over the chasm needs more speed than the car has on its own.
+ */
+const lyftet: PuzzleLevel = {
+  id: 'n58',
+  name: 'Lyftet',
+  hint: 'Vänta in hissen, stå still uppför, och gasa med bandet över klyftan.',
+  theme: 'canyon',
+  geom: {
+    bottom: -30,
+    polygons: [
+      [[-14, WALL], [-12, WALL], [-12, 0], [20, 0], [20, -10], [28, -10], [28, 14], [70, 14], [70, -40], [-14, -40]],
+      [[85, -40], [85, 10], [120, 10], [120, WALL], [124, WALL], [124, -40]],
+    ],
+    movers: [{ x0: 20, x1: 28, y: 0, dx: 0, dy: 14, period: 12, dwell: 0.2 }],
+    pads: [{ kind: 'belt', x0: 32, x1: 70, y: 14, power: 6 }],
+    portals: [{ x: 24, y: -8.4, tx: -4, ty: 3 }],
+  },
+  start: { x: 0, y: 0 },
+  gems: [{ x: 8, y: 1.5 }, { x: 50, y: 15.5 }, { x: 100, y: 11.5 }],
+  goal: { x: 110, y: 11 },
+  plan: [{ x: 16, speed: 3, wait: 11.6 }, { x: 22, speed: 3 }, { x: 22, speed: 0, wait: 18.5 }, { x: 110, speed: 30 }],
+}
+
+/**
+ * 59 · Mästarprovet II. The finale, with all the new pieces: gas with the belt through the plank
+ * wall, stand still up the escalator, drop down the shaft into the ring and come out fast enough
+ * to crash through the plank floor to the key, and take the ring up to the door.
+ */
+const mastarprovet2: PuzzleLevel = {
+  id: 'n59',
+  name: 'Mästarprovet II',
+  hint: 'Med bandet genom muren, stilla uppför, och rakt ner i schaktet.',
+  theme: 'stunt',
+  geom: {
+    bottom: -30,
+    polygons: [
+      [[-14, WALL], [-12, WALL], [-12, 0], [46, 0], [62, 11.2], [80, 11.2], [80, -10], [88, -10], [88, 11.2], [94, 11.2], ...ramp(94, 11.2, 110, 0).slice(1), [114, 0], [114, -8], [126, -8], [126, 0], [150, 0], [150, WALL], [154, WALL], [154, -40], [-14, -40]],
+      block(26, 4, 44, WALL),
+    ],
+    pads: [
+      { kind: 'belt', x0: 4, x1: 34, y: 0, power: 6 },
+      { kind: 'belt', x0: 42, x1: 46, y: 0, power: 3 },
+      { kind: 'belt', x0: 46, x1: 62, y: 0, y1: 11.2, power: 3 },
+    ],
+    breakables: [
+      { poly: block(38, 0, 39, 4), speed: 15 },
+      { poly: block(114, -0.6, 126, 0), speed: 15 },
+    ],
+    portals: [
+      { x: 84, y: -7.6, tx: 120, ty: 5, r: 2.2 },
+      { x: 123, y: -6.4, tx: 131, ty: 1.6 },
+    ],
+    doors: [{ poly: block(138, 0, 139, WALL), key: 0 }],
+  },
+  start: { x: 0, y: 0 },
+  gems: [{ x: 120.5, y: -3.5 }, { x: 20, y: 1.5 }, { x: 72, y: 12.7 }, { x: 144, y: 1.5 }],
+  goal: { x: 146, y: 1 },
+  plan: [{ x: 41, speed: 30 }, { x: 47, speed: 3 }, { x: 62, speed: 3, hold: true }, { x: 146, speed: 3 }],
+}
+
+export const MORE_LEVELS: PuzzleLevel[] = [portalen, hissringen, portalhissen, tvaRingar, medvind, rulltrappan, krossa, golvetGerVika, brackligaBron, bakvagen, baklangeshoppet, ringkedjan, frittFall, glaskupan, bagagekarusellen, tidsfonstret, vagskalet, fabriken, lyftet, mastarprovet2]
