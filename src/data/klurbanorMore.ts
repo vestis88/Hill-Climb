@@ -4,12 +4,10 @@
  * driver can finish, and tests/klurbanor.test.ts shows the wrong way failing.
  */
 import { block, ground, kicker, pillar, planks, ramp, spike, type PuzzleLevel } from './klurbanor'
-import type { Pt } from '../sim/level'
 
 const WALL = 30
 const PI = Math.PI
 void block; void ground; void kicker; void pillar; void planks; void ramp; void spike; void PI
-type P = Pt
 
 /**
  * 40 · Portalen. A chasm far too wide to jump, and a blue ring at its edge: drive in and you come
@@ -37,27 +35,28 @@ const portalen: PuzzleLevel = {
 }
 
 /**
- * 41 · Evighetsmaskinen. Down the hill, off the kicker and into the ring, which puts you back at
- * the top of the hill, as fast as you went in: so every lap you come down faster. The wall past
- * the ring is too high for the first lap; keep going round until you fly over it.
+ * 41 · Hissringen. From the start the kicker throws you into a ring hanging over the chasm, which
+ * is no way across: it puts you back on top of the high hill behind the start. But from up there
+ * the run down is far longer, and the same kicker throws you clean over the ring and the wall.
  */
-const evighetsmaskinen: PuzzleLevel = {
+const hissringen: PuzzleLevel = {
   id: 'n41',
-  name: 'Evighetsmaskinen',
-  hint: 'Varje varv går fortare. Kör runt tills du flyger över ringen och muren.',
+  name: 'Hissringen',
+  hint: 'Ringen leder inte över. Den leder upp, till en fartremsa. Ta om backen därifrån.',
   theme: 'canyon',
   geom: {
     bottom: -30,
     polygons: [
-      [[-14, WALL], [-12, WALL], [-12, 12], [6, 12], ...ramp(6, 12, 30, 0).slice(1), [44, 0], ...kicker(44, 0, 4, 1.2).slice(1), [48, -40], [-14, -40]],
-      [[66, -40], [66, 9], [70, 9], [70, 4], [104, 4], [104, WALL], [108, WALL], [108, -40]],
+      [[-54, WALL + 20], [-50, WALL + 20], [-50, 30], [-36, 30], ...ramp(-36, 30, -12, 13).slice(1), [-4, 13], ...ramp(-4, 13, 30, 0).slice(1), [38, 0], ...kicker(38, 0, 4, 1.6).slice(1), [42, -40], [-54, -40]],
+      [[70, -40], [70, 9], [74, 9], [74, 4], [110, 4], [110, WALL], [114, WALL], [114, -40]],
     ],
-    portals: [{ x: 58, y: 5.2, tx: 4, ty: 14.2, r: 1.8 }],
+    portals: [{ x: 63, y: 6, tx: -46, ty: 31.6, r: 2 }],
+    pads: [{ kind: 'boost', x0: -42, x1: -36, y: 30, power: 20 }, { kind: 'boost', x0: 26, x1: 37, y: 0, power: 20 }],
   },
-  start: { x: -6, y: 12 },
-  gems: [{ x: 20, y: 7.5 }, { x: 62, y: 11 }, { x: 84, y: 5.5 }],
-  goal: { x: 96, y: 5 },
-  plan: [{ x: 96, speed: 40 }],
+  start: { x: -8, y: 13 },
+  gems: [{ x: -40, y: 31.5 }, { x: 67, y: 11 }, { x: 90, y: 5.5 }],
+  goal: { x: 100, y: 5 },
+  plan: [{ x: 100, speed: 40 }],
 }
 
 /**
@@ -90,15 +89,15 @@ const portalhissen: PuzzleLevel = {
     ],
   },
   start: { x: 0, y: 0 },
-  gems: [{ x: 12, y: 1.5 }, { x: 46, y: 13.5 }, { x: 64, y: 25.5 }],
+  gems: [{ x: 12, y: 1.5 }, { x: 40.5, y: 19 }, { x: 58.5, y: 31 }],
   goal: { x: 86, y: 35 },
   plan: [{ x: 21, speed: 2 }, { x: 40, speed: 2 }, { x: 58, speed: 2 }, { x: 86, speed: 3 }],
 }
 
 /**
- * 43 · Två ringar. The yellow key is shut away on a ledge high above, and the only way up is a
- * ring hidden behind the start: back into it. Up there a second ring brings you back down. Then
- * the yellow door is open, and the way on is past it.
+ * 43 · Två ringar. The yellow door is shut, and its key lies on a walled-in ledge high above the
+ * start. The only way up is a ring behind you: back into it. Up there a second ring brings you
+ * down again, past the start, and now the door is open.
  */
 const tvaRingar: PuzzleLevel = {
   id: 'n43',
@@ -108,21 +107,145 @@ const tvaRingar: PuzzleLevel = {
   geom: {
     bottom: -30,
     polygons: [
-      [[-30, WALL], [-26, WALL], [-26, 0], [80, 0], [80, WALL], [84, WALL], [84, -40], [-30, -40]],
+      [[-34, WALL], [-30, WALL], [-30, 0], [80, 0], [80, WALL], [84, WALL], [84, -40], [-34, -40]],
       // The key ledge, walled in.
-      [[0, 14], [20, 14], [20, 20], [19, 20], [19, 15], [1, 15], [1, 20], [0, 20]],
-      block(40, 2.8, 60, WALL),
+      [[-26, 14], [-2, 14], [-2, 20], [-3, 20], [-3, 15], [-25, 15], [-25, 20], [-26, 20]],
     ],
     portals: [
-      { x: -18, y: 1.4, tx: 4, ty: 16.4 },
-      { x: 16, y: 16.4, tx: 30, ty: 1.4 },
+      { x: -18, y: 1.4, tx: -21, ty: 16.4 },
+      { x: -7, y: 16.4, tx: 26, ty: 1.4 },
     ],
-    doors: [{ poly: block(48, 0, 49, 2.8), key: 0 }],
+    doors: [{ poly: block(48, 0, 49, WALL), key: 0 }],
   },
   start: { x: 0, y: 0 },
-  gems: [{ x: 10, y: 16 }, { x: -10, y: 1.5 }, { x: 70, y: 1.5 }],
-  goal: { x: 74, y: 1 },
-  plan: [{ x: -18, speed: -4 }, { x: 16, speed: 3 }, { x: 74, speed: 4 }],
+  gems: [{ x: -13, y: 16 }, { x: -10, y: 1.5 }, { x: 64, y: 1.5 }],
+  goal: { x: 72, y: 1 },
+  plan: [{ x: -18, speed: -4 }, { x: -7, speed: 3 }, { x: 72, speed: 4 }],
 }
 
-export const MORE_LEVELS: PuzzleLevel[] = [portalen, evighetsmaskinen, portalhissen, tvaRingar]
+/**
+ * 44 · Medvind. A chasm wider than the car can jump at full speed. But the last stretch before
+ * the edge is a belt running your way: drive on it and its speed adds to yours.
+ */
+const medvind: PuzzleLevel = {
+  id: 'n44',
+  name: 'Medvind',
+  hint: 'Bandet går åt ditt håll. Gasa på det, så går det fortare än bilen kan.',
+  theme: 'stunt',
+  geom: {
+    bottom: -30,
+    polygons: [
+      [[-14, WALL], [-12, WALL], [-12, 6], [44, 6], [44, -40], [-14, -40]],
+      [[62, -40], [62, 0], [100, 0], [100, WALL], [104, WALL], [104, -40]],
+    ],
+    pads: [{ kind: 'belt', x0: 16, x1: 44, y: 6, power: 7 }],
+  },
+  start: { x: 0, y: 6 },
+  gems: [{ x: 8, y: 7.5 }, { x: 54, y: 4.5 }, { x: 80, y: 1.5 }],
+  goal: { x: 90, y: 1 },
+  plan: [{ x: 90, speed: 30 }],
+}
+
+/**
+ * 45 · Rulltrappan. The slope up to the goal is far too steep to drive: the wheels just spin and
+ * the car slides back. But it is a belt, running upwards. Stand still on it (both pedals hold the
+ * wheels) and it carries you to the top.
+ */
+const rulltrappan: PuzzleLevel = {
+  id: 'n45',
+  name: 'Rulltrappan',
+  hint: 'För brant att köra. Stå still på bandet (båda pedalerna), så bär det dig upp.',
+  theme: 'canyon',
+  geom: {
+    bottom: -30,
+    polygons: [
+      [[-14, WALL], [-12, WALL], [-12, 0], [20, 0], [40, 14], [64, 14], [64, WALL], [68, WALL], [68, -40], [-14, -40]],
+    ],
+    pads: [{ kind: 'belt', x0: 12, x1: 20, y: 0, power: 3 }, { kind: 'belt', x0: 20, x1: 40, y: 0, y1: 14, power: 3 }],
+  },
+  start: { x: 0, y: 0 },
+  gems: [{ x: 6, y: 1.5 }, { x: 30, y: 8.5 }, { x: 50, y: 15.5 }],
+  goal: { x: 56, y: 15 },
+  plan: [{ x: 15, speed: 3 }, { x: 40, speed: 3, hold: true }, { x: 56, speed: 3 }],
+}
+
+/**
+ * 46 · Krossa. A plank wall bars the tunnel, and the plate on it says how fast you must hit it.
+ * From the start there is not room enough to get up to that: back up first, all the way.
+ */
+const krossa: PuzzleLevel = {
+  id: 'n46',
+  name: 'Krossa',
+  hint: 'Skylten säger hur fort du måste köra in i plankorna. Ta sats!',
+  theme: 'woods',
+  geom: {
+    bottom: -30,
+    polygons: [
+      [[-34, WALL], [-30, WALL], [-30, 0], [70, 0], [70, WALL], [74, WALL], [74, -40], [-34, -40]],
+      block(4, 4, 40, WALL),
+    ],
+    breakables: [{ poly: block(10, 0, 11, 4), speed: 11 }],
+  },
+  start: { x: 0, y: 0 },
+  gems: [{ x: -22, y: 1.5 }, { x: 24, y: 1.5 }, { x: 54, y: 1.5 }],
+  goal: { x: 62, y: 1 },
+  plan: [{ x: -26, speed: -5 }, { x: 62, speed: 30 }],
+}
+
+/**
+ * 47 · Golvet ger vika. The yellow key is under the floor, and the floor holds when you drive
+ * over it: it takes a hard landing to go through. The trampoline gives you the height for one.
+ * Down there a ring takes you up again, and on through the open door.
+ */
+const golvetGerVika: PuzzleLevel = {
+  id: 'n47',
+  name: 'Golvet ger vika',
+  hint: 'Nyckeln ligger under golvet. Det håller för bilar, men inte för en hård landning.',
+  theme: 'canyon',
+  geom: {
+    bottom: -30,
+    polygons: [
+      [[-14, WALL], [-12, WALL], [-12, 0], [20, 0], [20, -10], [40, -10], [40, 0], [90, 0], [90, WALL], [94, WALL], [94, -40], [-14, -40]],
+    ],
+    breakables: [{ poly: block(20, -0.6, 40, 0), speed: 13 }],
+    pads: [{ kind: 'bounce', x0: 10, x1: 15, y: 0, power: 20 }],
+    portals: [{ x: 37, y: -8.4, tx: 46, ty: 1.6 }],
+    doors: [{ poly: block(60, 0, 61, WALL), key: 0 }],
+  },
+  start: { x: 0, y: 0 },
+  gems: [{ x: 28, y: -8.5 }, { x: 4, y: 1.5 }, { x: 74, y: 1.5 }],
+  goal: { x: 82, y: 1 },
+  plan: [{ x: 10, speed: 4 }, { x: 82, speed: 4 }],
+}
+
+/**
+ * 48 · Bräckliga bron. Old plank bridges over the gorge, and they give way to anyone in a hurry:
+ * cross gently. But on the far side a plank wall wants a good speed, so build it up again there.
+ */
+const brackligaBron: PuzzleLevel = {
+  id: 'n48',
+  name: 'Bräckliga bron',
+  hint: 'Bron brister om du kör fort. Muren efter den brister bara om du gör det.',
+  theme: 'woods',
+  geom: {
+    bottom: -30,
+    polygons: [
+      [[-14, WALL], [-12, WALL], [-12, 0], [10, 0], [10, -40], [-14, -40]],
+      [[50, -40], [50, 0], [100, 0], [100, WALL], [104, WALL], [104, -40]],
+      block(76, 4, 90, WALL),
+    ],
+    breakables: [
+      { poly: block(10, -0.6, 20, 0), speed: 9 },
+      { poly: block(20, -0.6, 30, 0), speed: 9 },
+      { poly: block(30, -0.6, 40, 0), speed: 9 },
+      { poly: block(40, -0.6, 50, 0), speed: 9 },
+      { poly: block(82, 0, 83, 4), speed: 10 },
+    ],
+  },
+  start: { x: 0, y: 0 },
+  gems: [{ x: 30, y: 1.5 }, { x: 62, y: 1.5 }, { x: 88, y: 1.5 }],
+  goal: { x: 94, y: 1 },
+  plan: [{ x: 52, speed: 6 }, { x: 94, speed: 30 }],
+}
+
+export const MORE_LEVELS: PuzzleLevel[] = [portalen, hissringen, portalhissen, tvaRingar, medvind, rulltrappan, krossa, golvetGerVika, brackligaBron]

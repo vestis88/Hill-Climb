@@ -73,6 +73,9 @@ export function drivePlan(level: PuzzleLevel, vehicleId = 'runabout', limit = 12
       const rel = vx - platformVx(level, t, x, s.chassis.y)
       // Nearly still: both pedals hold the wheels (so a ferry carries the car along).
       input = Math.abs(rel) < 0.6 ? { gas: true, brake: true } : { gas: rel < 0, brake: rel > 0 }
+    } else if (p.hold) {
+      // Both pedals: the wheels held still, riding whatever the car stands on (a belt, say).
+      input = { gas: true, brake: true }
     } else if (p.coast) {
       input = { gas: false, brake: false }
     } else if (p.pump && pumped < p.pump) {

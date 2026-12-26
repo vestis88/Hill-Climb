@@ -34,12 +34,13 @@ export interface PuzzleLevel {
    * The scripted driver's route (tests): in order, drive towards `x` at `speed` m/s (negative
    * to reverse) until the vehicle passes it; `air` keeps the nose at that angle when airborne;
    * `pump` rocks back and forth (gas going forwards, brake to roll back) for up to that many
-   * seconds while trying to get past x; `coast` touches neither pedal (on the ground); `below`
+   * seconds while trying to get past x; `coast` touches neither pedal (on the ground); `hold`
+   * presses both (riding a belt with the wheels still); `below`
    * also ends the step once the vehicle has dropped below that height; `wait` holds the step
    * (coasting, once at x) until that many seconds into the run (for a moving platform); `flip`
    * swaps the pedals' direction (driving upside down on a ceiling).
    */
-  plan: { x: number; speed: number; air?: number; pump?: number; coast?: boolean; below?: number; wait?: number; flip?: boolean }[]
+  plan: { x: number; speed: number; air?: number; pump?: number; coast?: boolean; hold?: boolean; below?: number; wait?: number; flip?: boolean }[]
 }
 
 /** A surface from left to right, filled down to `bottom`. */
